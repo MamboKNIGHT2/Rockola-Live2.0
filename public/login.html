@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rockola — Login</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="login-page">
+  <div class="login-card card card-accent">
+    <div class="login-logo">
+      <span class="logo-icon">🎸</span>
+      <span class="logo-text" style="font-size:1.8rem;display:block">Rockola en Vivo</span>
+    </div>
+
+    <div id="alert-area"></div>
+
+    <div class="form-group mt-2">
+      <label class="form-label" for="username">Usuario</label>
+      <input class="form-input" type="text" id="username" placeholder="Tu usuario" autocomplete="username">
+    </div>
+    <div class="form-group mt-2">
+      <label class="form-label" for="password">Contraseña</label>
+      <input class="form-input" type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-gold btn-lg mt-3" style="width:100%" id="btn-login">
+      Iniciar sesión
+    </button>
+    <p class="text-center text-muted mt-2" style="font-size:0.8rem">
+      Acceso solo para operadores y administradores
+    </p>
+  </div>
+
+  <script>
+    // Redirigir si ya hay sesión
+    const token = localStorage.getItem('rk_token');
+    const user  = JSON.parse(localStorage.getItem('rk_user') || 'null');
+    if (token && user) {
+      window.location.href = user.role === 'operator' ? '/operador' : '/admin';
+    }
+
+    document.getElementById('btn-login').addEventListener('click', login);
+    document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('btn-login');
+      const alertArea = document.getElementById('alert-area');
+
+      if (!username || !password) {
+        alertArea.innerHTML = '<div class="alert alert-error">Completa todos los campos</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Entrando...';
+      alertArea.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al iniciar sesión');
+
+        localStorage.setItem('rk_token', data.token);
+        localStorage.setItem('rk_user', JSON.stringify(data.user));
+
+        window.location.href = data.user.role === 'operator' ? '/operador' : '/admin';
+      } catch (err) {
+        alertArea.innerHTML = `<div class="alert alert-error">⚠️ ${err.message}</div>`;
+        btn.disabled = false;
+        btn.innerHTML = 'Iniciar sesión';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rockola — Pantalla</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="screen-body">
+
+  <!-- Overlay inicial: toca para comenzar -->
+  <div class="screen-overlay" id="start-overlay">
+    <span class="screen-overlay-icon">🎸</span>
+    <div class="screen-overlay-title">Toca para comenzar</div>
+    <div class="screen-overlay-sub">La rockola está lista 🎵</div>
+  </div>
+
+  <!-- Pantalla de espera (cola vacía, sin estación) -->
+  <div class="screen-waiting hidden" id="waiting-screen">
+    <span class="screen-waiting-icon">🎵</span>
+    <div class="screen-waiting-title">¡Pide tu canción!</div>
+    <div class="screen-waiting-sub">La cola está vacía — sé el primero 🎤</div>
+    <div class="screen-waiting-sub" style="margin-bottom:0.5rem">Escanea o visita:</div>
+    <div class="screen-url" id="screen-url">—</div>
+  </div>
+
+  <!-- Overlay de pausa -->
+  <div class="screen-pause-overlay hidden" id="pause-overlay">
+    <span class="screen-pause-icon">⏸️</span>
+  </div>
+
+  <!-- Indicador de desconexión -->
+  <div class="screen-disconnect hidden" id="disconnect-badge">⚠️ Reconectando...</div>
+
+  <!-- Botón pantalla completa (solo visual, sin pause) -->
+  <button id="btn-fullscreen" style="position:fixed;top:1rem;left:1rem;z-index:20;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:0.4rem 0.8rem;border-radius:6px;cursor:pointer;font-size:0.85rem;font-family:inherit">
+    ⛶ Pantalla completa
+  </button>
+
+  <!-- Reproductor YouTube -->
+  <div id="yt-player-container"></div>
+
+  <!-- Barra inferior con info de la canción -->
+  <div class="screen-now-playing-bar hidden" id="now-playing-bar">
+    <div>
+      <div class="now-playing-badge" style="margin-bottom:0.4rem"><span class="pulse"></span> Ahora sonando</div>
+      <div class="screen-song-title" id="screen-song-title">—</div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/screen.js"></script>
+</body>
+</html>

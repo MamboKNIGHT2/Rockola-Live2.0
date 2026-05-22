@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rockola en Vivo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Pantalla de ingreso de código -->
+  <div id="join-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;">
+    <div class="card card-accent" style="width:100%;max-width:400px">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <span style="font-size:3rem">🎸</span>
+        <h1 class="mt-1">Rockola en Vivo</h1>
+        <p class="text-muted mt-1">Ingresa el código de tu sala</p>
+      </div>
+      <div id="join-alert"></div>
+      <div class="form-group mt-2">
+        <label class="form-label" for="room-code">Código de sala</label>
+        <input class="form-input" type="text" id="room-code" placeholder="Ej: ABC123"
+          maxlength="6" style="text-transform:uppercase;font-size:1.4rem;text-align:center;letter-spacing:0.2em">
+      </div>
+      <button class="btn btn-primary btn-lg mt-2" style="width:100%" id="btn-join">
+        🎵 Entrar
+      </button>
+    </div>
+  </div>
+
+  <!-- Pantalla principal de la sala -->
+  <div id="room-screen" class="hidden">
+    <header class="site-header">
+      <div class="container">
+        <a class="logo" href="#">
+          <span class="logo-icon">🎸</span>
+          <span class="logo-text" id="room-name-header">Rockola</span>
+        </a>
+        <span class="badge badge-green" id="conn-badge">🟢 En vivo</span>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top:1.5rem;padding-bottom:4rem">
+      <!-- Now playing -->
+      <div id="now-playing-wrap" class="hidden">
+        <div class="now-playing">
+          <div>
+            <span class="now-playing-badge"><span class="pulse"></span> Ahora</span>
+          </div>
+          <img class="now-playing-thumb" id="np-thumb" src="" alt="">
+          <div class="now-playing-info">
+            <div class="now-playing-title" id="np-title">—</div>
+            <div class="now-playing-sub">🎤 Sonando ahora</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cola vacía / estación activa -->
+      <div id="empty-state" class="empty-state mt-3">
+        <span class="empty-state-icon">🎵</span>
+        <div class="empty-state-title">La cola está vacía</div>
+        <div class="empty-state-sub">¡Sé el primero en pedir una canción! 👇</div>
+      </div>
+
+      <!-- Cola -->
+      <div class="queue-section" id="queue-section" style="display:none">
+        <div class="section-title">
+          📋 Cola de canciones
+          <span class="badge badge-gold" id="queue-count">0</span>
+        </div>
+        <ul class="queue-list" id="queue-list"></ul>
+      </div>
+
+      <!-- Búsqueda -->
+      <div class="search-section card mt-3">
+        <div class="section-title">🔍 Buscar en YouTube</div>
+        <div class="search-row">
+          <input class="form-input" type="text" id="search-input" placeholder="Buscar canción o artista">
+          <button class="btn btn-primary" id="btn-search">🔍 Buscar</button>
+        </div>
+        <div id="search-alert" class="mt-1"></div>
+        <ul class="results-list" id="results-list"></ul>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden" style="position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:999;background:var(--success);color:#fff;padding:0.75rem 1.5rem;border-radius:999px;font-weight:600;box-shadow:var(--shadow)">
+    ✅ ¡Canción agregada!
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>

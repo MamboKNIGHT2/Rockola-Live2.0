@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rockola — Operador</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="operator-header">
+    <div class="container">
+      <a class="logo" href="/operador">
+        <span class="logo-icon">🎛️</span>
+        <span class="logo-text">Panel del Operador</span>
+      </a>
+      <div class="operator-controls">
+        <span id="op-username" class="text-muted" style="font-size:0.85rem"></span>
+        <button class="btn btn-ghost btn-sm" id="btn-logout">🚪 Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:1.5rem;padding-bottom:4rem">
+    <div id="alert-area"></div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="rooms">🏠 Salas</button>
+      <button class="tab-btn" data-tab="stations">🎵 Estaciones</button>
+    </div>
+
+    <!-- Tab: Salas -->
+    <div class="tab-panel active" id="tab-rooms">
+      <div class="flex items-center justify-between flex-wrap gap-1 mt-2" style="margin-bottom:1rem">
+        <h2>Salas registradas</h2>
+        <button class="btn btn-gold" id="btn-new-room">➕ Nueva sala</button>
+      </div>
+      <div id="rooms-list"></div>
+    </div>
+
+    <!-- Tab: Estaciones -->
+    <div class="tab-panel" id="tab-stations">
+      <div class="flex items-center justify-between flex-wrap gap-1 mt-2" style="margin-bottom:1rem">
+        <div>
+          <h2>Estaciones de música</h2>
+          <p class="text-muted mt-1" style="font-size:0.85rem">Las estaciones son globales — disponibles para todas las salas</p>
+        </div>
+        <button class="btn btn-gold" id="btn-new-station">➕ Nueva estación</button>
+      </div>
+      <div id="stations-list"></div>
+    </div>
+  </main>
+
+  <!-- Modal: Nueva/editar sala -->
+  <div class="modal-backdrop hidden" id="modal-room">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-room-title">Nueva sala</span>
+        <button class="modal-close" onclick="closeModal('modal-room')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre de la sala</label>
+        <input class="form-input" type="text" id="room-name-input" placeholder="Ej: Bar El Rincón">
+      </div>
+      <div id="modal-room-alert" class="mt-1"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-room')">Cancelar</button>
+        <button class="btn btn-gold" id="btn-save-room">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Admins de sala -->
+  <div class="modal-backdrop hidden" id="modal-admins">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-header">
+        <span class="modal-title">Administradores — <span id="modal-admins-room-name"></span></span>
+        <button class="modal-close" onclick="closeModal('modal-admins')">×</button>
+      </div>
+      <div id="admins-list" class="table-wrap"></div>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <div class="flex gap-1 flex-wrap">
+        <input class="form-input" type="text" id="new-admin-user" placeholder="Usuario" style="flex:1">
+        <input class="form-input" type="password" id="new-admin-pass" placeholder="Contraseña (min 8)" style="flex:1">
+        <button class="btn btn-gold" id="btn-add-admin">➕ Agregar</button>
+      </div>
+      <div id="modal-admins-alert" class="mt-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva estación -->
+  <div class="modal-backdrop hidden" id="modal-station">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-station-title">Nueva estación</span>
+        <button class="modal-close" onclick="closeModal('modal-station')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre</label>
+        <input class="form-input" type="text" id="station-name-input" placeholder="Ej: Rock Clásico">
+      </div>
+      <div class="form-group mt-2">
+        <label class="form-label">Género</label>
+        <input class="form-input" type="text" id="station-genre-input" placeholder="Ej: rock">
+      </div>
+      <div class="form-group mt-2">
+        <label class="form-label">Ícono (emoji)</label>
+        <input class="form-input" type="text" id="station-icon-input" placeholder="🎸" maxlength="4" style="font-size:1.5rem;width:80px">
+      </div>
+      <div id="modal-station-alert" class="mt-1"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-station')">Cancelar</button>
+        <button class="btn btn-gold" id="btn-save-station">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Videos de estación -->
+  <div class="modal-backdrop hidden" id="modal-videos">
+    <div class="modal" style="max-width:620px">
+      <div class="modal-header">
+        <span class="modal-title">Videos — <span id="modal-videos-station-name"></span></span>
+        <button class="modal-close" onclick="closeModal('modal-videos')">×</button>
+      </div>
+      <div id="videos-list" class="table-wrap" style="max-height:300px;overflow-y:auto"></div>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <div class="form-group">
+        <label class="form-label">Sala para usar API Key</label>
+        <select class="form-input" id="video-room-select">
+          <option value="">— Selecciona sala —</option>
+        </select>
+      </div>
+      <div class="form-group mt-2">
+        <label class="form-label">Agregar video (URL de YouTube)</label>
+        <div class="search-row">
+          <input class="form-input" type="text" id="new-video-url" placeholder="https://youtube.com/watch?v=...">
+          <button class="btn btn-gold" id="btn-add-video">➕ Agregar</button>
+        </div>
+      </div>
+      <div id="modal-videos-alert" class="mt-1"></div>
+    </div>
+  </div>
+
+  <script src="/operator.js"></script>
+</body>
+</html>
