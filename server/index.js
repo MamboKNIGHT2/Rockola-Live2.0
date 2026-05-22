@@ -18,10 +18,6 @@ app.use(express.json());
 // Exponer io a las rutas
 app.set('io', io);
 
-// ─── Servir videos descargados ────────────────────────────────────────────────
-const downloadsPath = path.join(__dirname, '../downloads');
-app.use('/videos', express.static(downloadsPath));
-
 // ─── Rutas API (ANTES del static para evitar conflictos) ─────────────────────
 try {
   app.use('/api/auth',                  require('./routes/auth'));
@@ -29,7 +25,6 @@ try {
   app.use('/api/rooms/:roomId/apikeys', require('./routes/apikeys'));
   app.use('/api/rooms/:roomId/queue',   require('./routes/queue'));
   app.use('/api/stations',              require('./routes/stations'));
-  app.use('/api/videos',                require('./routes/videos'));
   console.log('✅ Todas las rutas cargadas correctamente');
 } catch (err) {
   console.error('❌ Error cargando rutas:', err);
